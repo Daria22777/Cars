@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Учёт машин</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <nav>
+        <div class="nav-links">
+            <a href="/products">Машины</a>
+
+            {% if user and user.role == "admin" %}
+                <a href="/etl">ETL</a>
+                <a href="/users">Пользователи</a>
+            {% endif %}
+
+            {% if user and user.role in ["admin", "moderator"] %}
+                <a href="/products/new">Добавить машину</a>
+            {% endif %}
+        </div>
+
+        {% if user %}
+        <div class="nav-user">
+            <span>Вы вошли как <strong>{{ user.username }}</strong> ({{ user.role }})</span>
+            <form class="inline" method="post" action="/api/logout">
+                <button type="submit">Выйти</button>
+            </form>
+        </div>
+        {% endif %}
+    </nav>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

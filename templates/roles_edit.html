@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Управление ролями пользователей</h2>
+<table>
+    <tr>
+        <th>ID</th>
+        <th>Логин</th>
+        <th>Текущая роль</th>
+        <th>Изменить роль</th>
+    </tr>
+    {% for u in users %}
+    <tr>
+        <td>{{ u.id }}</td>
+        <td>{{ u.username }}</td>
+        <td>{{ u.role }}</td>
+        <td>
+            {% if u.id != user.id %}
+                <form class="inline" action="users/{{ u.id }}/role" method="post">
+                    <select name="role">
+                        <option value="user" {% if u.role == 'user' %}selected{% endif %}>user</option>
+                        <option value="moderator" {% if u.role == 'moderator' %}selected{% endif %}>moderator</option>
+                        <option value="admin" {% if u.role == 'admin' %}selected{% endif %}>admin</option>
+                    </select>
+                    <button type="submit">Сохранить</button>
+                </form>
+            {% else %}
+                <span>Вы (нельзя изменить)</span>
+            {% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}

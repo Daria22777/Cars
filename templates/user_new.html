@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h1>Registration</h1>
+
+    {% if error %}
+        <p style="color: red;">Пользователь с таким логином уже существует</p>
+    {% endif %}
+
+    <form method="POST" action="/registration">
+        <label>Username: <input type="text" name="username" required></label><br><br>
+        <label>Password: <input type="password" name="password" required></label><br><br>
+        <button type="submit">Register</button>
+    </form>
+
+    {% if success %}
+        <p style="color: #66ff00;">Пользователь успешно создан</p>
+    {% endif %}
+
+    <br>
+    <a href="/login">Уже есть аккаунт? Войти</a>
+{% endblock %}

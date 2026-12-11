@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <h1>Product info</h1>
+  <ul>
+    <li>Name: {{ product.name }}</li>
+    <li>Count: {{ product.count }}</li>
+    <li>Price: {{ product.price }}</li>
+      <li>Country: {{ product.country.name if product.country else 'Не указана' }}</li>
+
+  <a href="/products/{{ product.id }}/edit">Edit</a>
+  <a href="/products">Back</a>
+
+  {% if user and user.role == "admin" %}
+      <form class="inline" method="post" action="/products/{{ product.id }}/delete">
+          <button type="submit">Удалить</button>
+      </form>
+  {% endif %}
+
+{% endblock %}

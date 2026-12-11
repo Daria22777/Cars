@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h1>Новая машина</h1>
+
+    <form id="product-form" novalidate>
+        <label>Название: <input type="text" name="name"></label><br><br>
+        <label>Количество: <input type="number" name="count" value="1"></label><br><br>
+        <label>Цена: <input type="number" name="price" step="0.01" min="0" value="0.00"></label><br><br>
+        <label>Страна:<select name="country_id"><option value="">Выберите страну</option>
+            {% for country in countries %}
+            <option value="{{ country.id }}">{{ country.name }}</option>
+            {% endfor %}
+        </select></label>
+        <button type="submit">Создать</button>
+    </form>
+
+    <div id="product-message"></div>
+
+    <script>
+        const form = document.getElementById('product-form');
+        const button = form.querySelector('button[type="submit"]');
+        const message = document.getElementById('product-message');
+
+        const fieldsNames = {
+            name: 'Название',
+            count: 'Количество',
+            price: 'Цена',
+            country_id: 'Страна'
+        }
+
+        function validationMessage(error) {
+            const field = error.loc[error.loc.length - 1];
+            const label = fieldsNames[field] || 'Данные';
+            if (error.type === 'missing') {
+                return label + ': заполните данные';
+            }
+            if (field === 'name') {
+                return label + ': введите строку длиной от 1 до 100 символов';
+            }
+            if (field === 'count') {
+                return label + ': введите целое число от 0 до 100';
+            }
+            if (field === 'price') {
+                return label + ': введите положительное число до 100.000.000 (не более 2 знаков после запятой)';
+            }
+            if (field === 'country_id') {
+                return label + ': выберите страну из списка';
+            }
+            return label + ': неверный формат данных';
+        }
+
+        form.addEventListener('submit', async function (event) {
+            event.preventDefault();
+            button.disabled = true;
+
+            message.className = '';
+            message.textContent = 'Отправка...';
+
+            const data = { name: form.elements.name.value };
+            for (const field of ['count', 'price', 'country_id']) {
+                const value = form.elements[field].value;
+                data[field] = value === '' ? null : Number(value);
+            }
+
+            try {
+                const response = await fetch('/api/products', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+
+                console.log("После запросом");
+
+                const result = response.headers.get('content-type')?.includes('json') ? await response.json() : null;
+
+                if (response.ok) {
+                    message.className = 'success';
+                    message.textContent = 'Продукт создан';
+                } else {
+                    message.className = 'error';
+                    if (response.status === 422 && Array.isArray(result?.detail)) {
+                        message.textContent = result.detail.map(validationMessage).join('\n');
+                    } else {
+                        message.textContent = typeof result.detail === 'string' ? result.detail : 'Не удалось создать продукт';
+                    }
+                }
+            } catch (error) {
+                message.className = 'error';
+                message.textContent = 'Не удалось связаться с сервером';
+            } finally {
+                button.disabled = false;
+            }
+        })
+    </script>
+{% endblock %}

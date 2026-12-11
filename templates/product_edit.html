@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h1>Edit product {{ product.name }}</h1>
+
+    <form method="POST" action="/products/{{product.id}}/edit">
+        <label>Name:<input type="text" name="name" value="{{ product.name }}"></label><br><br>
+        <label>Count:<input type="number" name="count" value="{{ product.count }}"></label><br><br>
+        <label>Price:<input type="number" name="price" step="0.01" min="0" value="{{ product.price }}"></label><br><br>
+        <label>Country:
+            <select name="country_id" required>
+                <option value="">Не указана</option>
+                {% for country in countries %}
+                    <option value="{{ country.id }}" {% if product.country_id == country.id %}selected{% endif %}>
+                        {{ country.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </label><br><br>
+        <button type="submit">Сохранить</button>
+    </form>
+
+    <a href="/products">Back</a>
+{% endblock %}
